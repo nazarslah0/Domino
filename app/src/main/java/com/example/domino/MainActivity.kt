@@ -25,6 +25,26 @@ private val Blue = Color(0xFF4169E1)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // يحفظ سبب الإغلاق ويعرضه عند الفتح التالي
+        val crash = getSharedPreferences("crash", MODE_PRIVATE)
+        val system = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            crash.edit().putString("log", e.stackTraceToString()).commit()
+            system?.uncaughtException(t, e)
+        }
+        crash.getString("log", null)?.let { log ->
+            crash.edit().remove("log").commit()
+            setContentView(android.widget.ScrollView(this).apply {
+                fitsSystemWindows = true
+                addView(android.widget.TextView(context).apply {
+                    text = log
+                    setTextIsSelectable(true)
+                    textDirection = android.view.View.TEXT_DIRECTION_LTR
+                    setPadding(32, 120, 32, 32)
+                })
+            })
+            return
+        }
         val prefs = getSharedPreferences("domino", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Blue)) {

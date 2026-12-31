@@ -15,7 +15,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
@@ -86,7 +87,10 @@ fun Screen(prefs: SharedPreferences) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Image(painterResource(R.drawable.bg), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        val res = LocalContext.current.resources
+        val bg = remember { android.graphics.BitmapFactory.decodeResource(res, R.drawable.bg)?.asImageBitmap() }
+        if (bg != null) Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else Box(Modifier.fillMaxSize().background(Color(0xFF4A0A12)))
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Chip("‹ " + if (target == 0) "∞" else "$target") { chooser = if (chooser == "target") "" else "target" }

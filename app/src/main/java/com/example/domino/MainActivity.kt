@@ -6,6 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -106,16 +109,17 @@ fun Screen(prefs: SharedPreferences) {
                 Chip("...") { chooser = "custom" }
             }
             Spacer(Modifier.height(16.dp))
-            val grid = (0 until count).chunked(if (count == 3) 3 else 2)
+            val grid = listOf((0 until count).toList())  // عمود لكل لاعب
+            val gap = if (count == 4) 8.dp else 16.dp
             grid.forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     row.forEach { i ->
                         Box(Modifier.weight(1f).height(100.dp).clip(RoundedCornerShape(14.dp))
                             .background(Blue).clickable { editing = i }) {
                             Text("${wins[i]}", Modifier.align(Alignment.CenterEnd).padding(horizontal = 6.dp),
                                 Color.White.copy(alpha = .25f), 72.sp, fontWeight = FontWeight.Bold)
                             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(names[i], color = Color.White, fontSize = 20.sp, maxLines = 1)
+                                Text(names[i], color = Color.White, fontSize = if (count == 4) 16.sp else 20.sp, maxLines = 1)
                                 Text("+", color = Color.White, fontSize = 36.sp)
                             }
                         }
@@ -124,6 +128,29 @@ fun Screen(prefs: SharedPreferences) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Text("Domino Apunte", color = Color(0xFFE0B35A), fontSize = 40.sp, fontFamily = FontFamily.Cursive)
+                val list = rememberLazyListState()
+                LaunchedEffect(rounds.size) { if (rounds.isNotEmpty()) list.animateScrollToItem(rounds.lastIndex) }
+                LazyColumn(Modifier.fillMaxSize(), state = list) {
+                    itemsIndexed(rounds) { n, round ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            for (i in 0 until count) {
+                                Column(Modifier.weight(1f)) {
+                                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                                        Text("${round[i]}", Modifier.align(Alignment.Center), Color.White, 26.sp)
+                                        if (i == 0) Text("${n + 1}", Modifier.align(Alignment.CenterStart),
+                                            Color.LightGray, 14.sp)
+                                        if (i == count - 1) Text("✕",
+                                            Modifier.align(Alignment.CenterEnd)
+                                                .clickable { rounds = rounds.filterIndexed { x, _ -> x != n } }
+                                                .padding(4.dp),
+                                            Color.Red, 22.sp)
+                                    }
+                                    Box(Modifier.fillMaxWidth().height(1.dp).background(Blue))
+                                }
+                            }
+                        }
+                    }
+                }
             }
             grid.forEach { row ->
                 Row(Modifier.fillMaxWidth()) {

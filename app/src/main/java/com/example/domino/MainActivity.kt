@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
 fun Screen(prefs: SharedPreferences) {
     var count by remember { mutableStateOf(prefs.getInt("count", 2)) }
     var target by remember { mutableStateOf(prefs.getInt("target", 101)) }
-    var names by remember { mutableStateOf(prefs.getString("names", "رياض|قصي|لاعب ٣|لاعب ٤")!!.split("|")) }
+    var names by remember { mutableStateOf(prefs.getString("names", "لاعب ١|لاعب ٢|لاعب ٣|لاعب ٤")!!.split("|")) }
     var wins by remember { mutableStateOf(prefs.getString("wins", "0,0,0,0")!!.split(",").map { it.toInt() }) }
     var rounds by remember {
         mutableStateOf(prefs.getString("rounds", "")!!.split(";").filter { it.isNotEmpty() }

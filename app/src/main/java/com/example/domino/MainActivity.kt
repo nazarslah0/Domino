@@ -127,7 +127,7 @@ fun Screen(prefs: SharedPreferences) {
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-                Text("Domino Apunte", color = Color(0xFFE0B35A), fontSize = 40.sp, fontFamily = FontFamily.Cursive)
+                Text(" Nazar ", color = Color(0xFFE0B35A), fontSize = 40.sp, fontFamily = FontFamily.Cursive)
                 val list = rememberLazyListState()
                 LaunchedEffect(rounds.size) { if (rounds.isNotEmpty()) list.animateScrollToItem(rounds.lastIndex) }
                 LazyColumn(Modifier.fillMaxSize(), state = list) {
